@@ -23,12 +23,12 @@ itos = {i: c for c, i in stoi.items()}
 data = torch.tensor([stoi[c] for c in text], dtype=torch.long)
 
 # Small model configuration
-CONTEXT = 32
-EMBED = 32
-HEADS = 2
+CONTEXT = 64
+EMBED = 64
+HEADS = 4
 LAYERS = 2
 BATCH = 8
-STEPS = 500
+STEPS = 2000
 LR = 0.001
 VOCAB = len(chars)
 
@@ -81,7 +81,8 @@ class TinyTransformer(nn.Module):
         self.eval()
         for _ in range(count):
             logits = self(x[:, -CONTEXT:])
-            probabilities = F.softmax(logits[:, -1, :], dim=-1)
+            temperature = 0.6
+            probabilities = F.softmax(logits[:, -1, :] / temperature, dim=-1)
             next_token = torch.multinomial(probabilities, 1)
             x = torch.cat([x, next_token], dim=1)
         return x
